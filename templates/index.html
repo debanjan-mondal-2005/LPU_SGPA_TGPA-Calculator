@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LPU SGPA &amp; CGPA Calculator</title>
+    <link rel="stylesheet" href="/static/style.css" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+    <!-- Animated background blobs -->
+    <div class="bg-blobs">
+        <div class="blob blob-1"></div>
+        <div class="blob blob-2"></div>
+        <div class="blob blob-3"></div>
+    </div>
+
+    <!-- Top navigation -->
+    <nav class="topbar">
+        <div class="topbar-brand">
+            <i class="fas fa-graduation-cap"></i>
+            <span>LPU GPA Calculator</span>
+        </div>
+        <div class="topbar-actions">
+            <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                <i class="fas fa-moon"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Hero section -->
+        <section class="hero">
+            <h1>LPU SGPA &amp; CGPA Calculator</h1>
+            <p>Calculate your Semester GPA and Cumulative GPA with the official Lovely Professional University grading system.</p>
+        </section>
+
+        <!-- Tab switcher -->
+        <div class="tab-bar">
+            <button class="tab-btn active" data-tab="sgpa"><i class="fas fa-calculator"></i> SGPA Calculator</button>
+            <button class="tab-btn" data-tab="cgpa"><i class="fas fa-chart-line"></i> CGPA Calculator</button>
+            <button class="tab-btn" data-tab="history"><i class="fas fa-history"></i> History</button>
+        </div>
+
+        <!-- ============ SGPA TAB ============ -->
+        <section class="tab-content active" id="tab-sgpa">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2><i class="fas fa-book-open"></i> Semester Details</h2>
+                </div>
+                <div class="card-body">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="semesterNumber">Semester Number</label>
+                            <input type="number" id="semesterNumber" min="1" max="12" value="1" class="input" />
+                        </div>
+                        <div class="form-group">
+                            <label for="numSubjects">Number of Subjects</label>
+                            <input type="number" id="numSubjects" min="1" max="15" value="" placeholder="e.g. 5" class="input" />
+                        </div>
+                        <div class="form-group flex-end">
+                            <button class="btn btn-primary" id="generateBtn">
+                                <i class="fas fa-plus-circle"></i> Generate Fields
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Subject rows appear here -->
+            <div id="subjectsContainer" class="subjects-container"></div>
+
+            <!-- Action buttons -->
+            <div id="sgpaActions" class="action-bar hidden">
+                <button class="btn btn-accent" id="calculateSGPA">
+                    <i class="fas fa-calculator"></i> Calculate SGPA
+                </button>
+                <button class="btn btn-outline" id="resetSGPA">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <!-- Results -->
+            <div id="sgpaResults" class="hidden"></div>
+        </section>
+
+        <!-- ============ CGPA TAB ============ -->
+        <section class="tab-content" id="tab-cgpa">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2><i class="fas fa-layer-group"></i> CGPA from Saved Semesters</h2>
+                </div>
+                <div class="card-body">
+                    <p class="hint">Your saved semester SGPAs from the History tab will be used. You can also add semesters manually below.</p>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="cgpaNumSemesters">Number of Semesters</label>
+                            <input type="number" id="cgpaNumSemesters" min="1" max="12" value="" placeholder="e.g. 4" class="input" />
+                        </div>
+                        <div class="form-group flex-end">
+                            <button class="btn btn-primary" id="generateCGPABtn">
+                                <i class="fas fa-plus-circle"></i> Generate Fields
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cgpaSemContainer" class="subjects-container"></div>
+
+            <div id="cgpaActions" class="action-bar hidden">
+                <button class="btn btn-accent" id="calculateCGPA">
+                    <i class="fas fa-calculator"></i> Calculate CGPA
+                </button>
+                <button class="btn btn-outline" id="resetCGPA">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+
+            <div id="cgpaResults" class="hidden"></div>
+        </section>
+
+        <!-- ============ HISTORY TAB ============ -->
+        <section class="tab-content" id="tab-history">
+            <div class="card glass">
+                <div class="card-header">
+                    <h2><i class="fas fa-history"></i> Saved Semesters</h2>
+                    <button class="btn btn-sm btn-outline" id="clearHistory">
+                        <i class="fas fa-trash"></i> Clear All
+                    </button>
+                </div>
+                <div class="card-body">
+                    <div id="historyList" class="history-list">
+                        <p class="empty-state">No saved semesters yet. Calculate an SGPA and it will appear here.</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Chart -->
+            <div class="card glass" id="chartCard" style="display:none">
+                <div class="card-header"><h2><i class="fas fa-chart-bar"></i> SGPA Trend</h2></div>
+                <div class="card-body chart-wrapper">
+                    <canvas id="sgpaChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Grading reference -->
+        <section class="card glass grading-ref">
+            <div class="card-header">
+                <h2><i class="fas fa-info-circle"></i> LPU Grading System</h2>
+            </div>
+            <div class="card-body">
+                <div class="grade-chips">
+                    <span class="chip chip-o">O (90-100) &mdash; 10</span>
+                    <span class="chip chip-aplus">A+ (80-89) &mdash; 9</span>
+                    <span class="chip chip-a">A (70-79) &mdash; 8</span>
+                    <span class="chip chip-bplus">B+ (60-69) &mdash; 7</span>
+                    <span class="chip chip-b">B (50-59) &mdash; 6</span>
+                    <span class="chip chip-c">C (40-49) &mdash; 5</span>
+                    <span class="chip chip-f">F (&lt;40) &mdash; 0</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 LPU SGPA &amp; CGPA Calculator &mdash; Built for students</p>
+    </footer>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>
